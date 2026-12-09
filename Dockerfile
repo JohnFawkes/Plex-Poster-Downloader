@@ -17,7 +17,11 @@ RUN pip install --upgrade pip
 # gosu is used by the entrypoint to drop from root to appuser after fixing
 # bind-mount permissions on /app/config.
 # Remove build-only pip and its vendored libraries from the runtime image.
-RUN apt-get update && apt-get install -y --no-install-recommends gosu \
+# apt-get upgrade pulls Debian security fixes for OS packages that ship in the
+# base image (e.g. libzstd1, and login/passwd from shadow) so they don't wait
+# on an upstream python image rebuild.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends gosu \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir "wheel>=0.46.2" "jaraco.context>=6.1.0" \
     && pip install --no-cache-dir -r requirements.txt \
